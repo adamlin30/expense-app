@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家庭記帳 Mockup</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div id="phone">
+  <div class="ribbon">MOCKUP · 示意資料，不會寫入任何地方</div>
+  <header><h1 id="title"></h1><span class="badge" id="sync" data-act="syncNow">● 已同步</span></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div id="sheet" class="sheet" data-act="sheetBackdrop"></div>
+  <div id="toast"></div>
+</div>
+
+<!-- 載入順序即依賴順序：設定 → 工具 → 事件 → 資料層 → 元件 → 各頁面 → 啟動 -->
+<script src="js/config.js"></script>
+<script src="js/mock-profile.js"></script>
+<script src="js/util.js"></script>
+<script src="js/events.js"></script>
+<script src="js/ime.js"></script>
+<script src="js/store.js"></script>
+<script src="js/mock-data.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/views/filterbar.js"></script>
+<script src="js/views/add.js"></script>
+<script src="js/views/list.js"></script>
+<script src="js/views/chart.js"></script>
+<script src="js/views/categories.js"></script>
+<script src="js/views/merchants.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
