@@ -13,30 +13,41 @@
 - **分享 CSV**：透過 iPhone 的分享面板傳到 LINE、AirDrop 或存到檔案。
 - **日系介面**，安裝到 iPhone 主畫面後像一般 App。
 
+## 安裝與使用
+
+- 網址：https://adamlin30.github.io/expense-app/
+- iPhone：用 **Safari** 開啟 →「分享」→「加入主畫面」。
+- 第一次開啟：到「設定」頁貼上 Access Token（repo 已預設為 `adamlin30/expense-data`），按「立即同步」。Token 怎麼產生，見私有 repo 裡的使用說明書。
+
 ## 目前進度
 
 | 項目 | 狀態 |
 |---|---|
-| 互動式 mockup（`mockup/`） | ✅ 已完成，可用瀏覽器直接開啟 `mockup/index.html` |
-| 正式版（IndexedDB、GitHub 同步、PWA 安裝） | 🔧 開發中 |
+| 互動式 mockup（`mockup/`） | ✅ 示意用，資料是假的 |
+| 正式版（`app/`）：本機資料庫、GitHub 同步、離線、PWA 安裝 | ✅ 已完成，已用模擬的 GitHub 測試；**尚未在 iPhone 實機驗證** |
 | Money Pro 歷史資料轉換工具（`tools/`） | ✅ 已完成 |
 
 ## 資料夾
 
 | 路徑 | 內容 |
 |---|---|
-| [mockup/](mockup/) | 互動式 mockup：`index.html`＋`css/`＋`js/`（`js/views/` 是各個頁面）；`icons/` 是 App 圖示 |
-| [tools/](tools/) | `convert_moneypro.py` 把 Money Pro 匯出的 CSV 轉成本 App 的格式；`extract_profile.py` 產生 mockup 的示範資料 |
+| [app/](app/) | 正式版：`index.html`＋`css/`＋`js/`（`js/views/` 是各個頁面）＋`sw.js`（離線快取）＋`manifest.webmanifest`＋`icons/`；push 到 `main` 後由 GitHub Actions 自動發佈 |
+| [mockup/](mockup/) | 互動式 mockup（示意資料） |
+| [tools/](tools/) | `convert_moneypro.py`：Money Pro CSV → 本 App 的 CSV；`build_data.py`：CSV → 同步用資料檔；`fake_github.py`：本機假 GitHub API，測同步用；`extract_profile.py`：mockup 的示範資料 |
 
-## 試用 mockup
+## 開發
 
 ```bash
-open mockup/index.html
+# 本機預覽（Service Worker 需要 http://localhost，不能用 file://）
+python3 -m http.server 8000 --directory app
+
+# 測同步（不碰真的 repo）：先啟動假 GitHub，再在瀏覽器 console 設定 apiBase 與 token，說明見 tools/fake_github.py 開頭
+python3 tools/fake_github.py
 ```
 
-mockup 的所有資料都是示意用，重新整理就會還原，不會寫入任何地方。
+改了 `app/` 內的檔案，請把 `app/sw.js` 的 `VERSION` 加 1，手機上的舊快取才會被清掉。
 
-> 示範資料檔 `mockup/js/mock-profile.js` 是由作者自己的記帳資料統計出來的，**不會上傳**（已列入 `.gitignore`），缺少時 mockup 會改用內建的少量樣本。
+> mockup 的示範資料檔 `mockup/js/mock-profile.js` 是由作者自己的記帳資料統計出來的，**不會上傳**（已列入 `.gitignore`），缺少時 mockup 會改用內建的少量樣本。
 
 ## 隱私與安全
 

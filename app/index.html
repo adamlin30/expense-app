@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家庭記帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>家庭記帳</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+<div id="phone">
+  <header><h1 id="title"></h1><span class="badge" id="sync" data-act="syncNow">○ 未連線</span></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div id="sheet" class="sheet" data-act="sheetBackdrop"></div>
+  <div id="toast"></div>
+</div>
+
+<!-- 載入順序即依賴順序：設定 → 工具 → 事件 → 資料層 → 元件 → 各頁面 → 啟動 -->
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/events.js"></script>
+<script src="js/ime.js"></script>
+<script src="js/db.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/views/filterbar.js"></script>
+<script src="js/views/add.js"></script>
+<script src="js/views/list.js"></script>
+<script src="js/views/chart.js"></script>
+<script src="js/views/categories.js"></script>
+<script src="js/views/merchants.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/app.js"></script>
+<script>
+// 離線可用：註冊 Service Worker（需要 https 或 localhost，file:// 會自動略過）
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

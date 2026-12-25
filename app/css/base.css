@@ -1,0 +1,15 @@
+/* 版面骨架：手機外框、標題列、內容區、底部導覽 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#d9d3c7;font-family:var(--font-sans);color:var(--tx);display:flex;justify-content:center;align-items:center;min-height:100vh}
+.serif{font-family:var(--font-serif)}
+#phone{width:390px;height:810px;background:var(--bg);border-radius:36px;box-shadow:0 20px 50px #0003;display:flex;flex-direction:column;overflow:hidden;position:relative;border:8px solid #2b2a28}
+/* 手機：撐滿整個畫面；dvh 會避開 Safari 網址列，env() 避開瀏覽器上緣與底部的 Home 指示條 */
+@media(max-width:500px){body{background:var(--bg);display:block;min-height:0}#phone{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
+.ribbon{background:var(--soft);color:var(--sub);font-size:11px;text-align:center;padding:2px;letter-spacing:.08em}
+header{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0;letter-spacing:.18em;font-weight:600;font-family:var(--font-serif)}
+main{flex:1;overflow-y:auto;padding:0 16px 18px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:6px}
+nav button{flex:1;border:0;background:none;padding:8px 0 4px;font-size:11px;color:var(--sub);cursor:pointer;letter-spacing:.08em}
+nav button .ic{display:block;font-size:19px;margin-bottom:1px}
+nav button.on{color:var(--pri);font-weight:600}

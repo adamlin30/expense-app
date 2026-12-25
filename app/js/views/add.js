@@ -1,0 +1,159 @@
+/* 記帳頁：單頁不捲動；每一行的高度固定，切換分類時版面不會跳動 */
+(function () {
+  const App = window.App;
+  const { $, esc, toast, icons } = App.util;
+  const cfg = App.config, store = App.store;
+  const SUB_SLOTS = 8; // 子分類固定 4 欄 × 2 列
+  let suggestions = [];
+
+  const draft = () => store.state.draft;
+
+  /* ---------- 商家建議 ---------- */
+  // 沒打字 → 目前子分類下用過最多次的商家（子分類還沒選時，改看整個分類）；有打字 → 名稱包含關鍵字者（依總次數）
+  function paintSuggest() {
+    const el = $('#msug');
+    if (!el) return;
+    const d = draft(), q = d.mer.trim().toLowerCase();
+    const all = Object.values(store.merchantStats());
+    const used = o => d.sub ? o.subs[d.cat + '|' + d.sub] || 0
+      : Object.entries(o.subs).reduce((s, [k, n]) => s + (k.startsWith(d.cat + '|') ? n : 0), 0);
+    const list = (q
+      ? all.filter(o => o.name.toLowerCase().includes(q)).sort((a, b) => b.n - a.n)
+      : all.filter(used).sort((a, b) => used(b) - used(a))).slice(0, cfg.suggestLimit);
+    suggestions = list.map(o => o.name);
+    el.innerHTML = list.map((o, i) => `<span class="chip xs" data-act="pickMer" data-i="${i}">${esc(o.name)}</span>`).join('');
+  }
+
+  /* ---------- 子分類：固定 8 格 ---------- */
+  // 順序＝分類頁設定的順序，不會自動變動。子分類 ≤7 個：全部顯示 + 「＋ 新增」；
+  // ≥8 個：前 7 個 + 第 8 格（「全部 ›」；若選到的子分類在第 7 個之後，這格改顯示它的名稱，前 7 個位置不動）
+  function subGrid() {
+    const d = draft(), list = store.state.cats[d.cat];
+    let shown = list, more = '＋ 新增', moreOn = false;
+    if (list.length > SUB_SLOTS - 1) {
+      shown = list.slice(0, SUB_SLOTS - 1);
+      const hidden = d.sub && !shown.includes(d.sub);
+      more = hidden ? d.sub + ' ›' : '全部 ›';
+      moreOn = hidden;
+    }
+    return `<div class="subgrid">${shown.map(s =>
+      `<span class="chip xs ${d.sub === s ? 'on' : ''}" data-act="setSub" data-v="${esc(s)}">${esc(s)}</span>`).join('')}` +
+      `<span class="chip xs ${moreOn ? 'on' : 'new'}" data-act="openSubs">${esc(more)}</span></div>`;
+  }
+
+  function allSubsSheet() {
+    const d = draft(), subs = store.state.cats[d.cat];
+    return `<div class="panel"><h3 class="title">${d.cat} 的子分類</h3>
+      <div class="subgrid auto" style="margin-top:12px">${subs.map(s =>
+        `<span class="chip ${d.sub === s ? 'on' : ''}" data-act="pickSub" data-v="${esc(s)}">${esc(s)}</span>`).join('')}</div>
+      <div class="addsub"><input type="text" id="newsub"><button data-act="quickAddSub">新增子分類</button></div>
+      <button class="btn ghost" data-act="sheetClose">關閉</button></div>`;
+  }
+
+  /* ---------- 版面 ---------- */
+  // errs：上次按儲存時檢查不過的欄位，只在緊接著的那次重繪標紅，之後再操作就消失
+  let errs = new Set();
+  const field = (label, body, cls = '', key = '') =>
+    `<div class="frow ${errs.has(key) ? 'err' : ''}" data-f="${key}"><span class="flbl">${label}</span><div class="fbody ${cls}">${body}</div></div>`;
+  const clearErr = key => { const row = $(`.frow[data-f="${key}"]`); if (row) row.classList.remove('err'); };
+
+  function render() {
+    const d = draft(), cats = store.state.cats;
+    const keys = ['/', 7, 8, 9, '*', 4, 5, 6, '-', 1, 2, 3, '+', 0, '00', '.', '⌫'];
+    const html = `<div class="seg slim">${cfg.payers.map((p, i) =>
+        `<button class="${d.payer === i ? 'on' : ''}" data-act="setPayer" data-v="${i}"><i class="dot" style="background:${p.color}"></i>${p.name}</button>`).join('')}</div>
+      <div class="card tight">
+        ${field('金額', `<div class="amount"><span class="res" id="amtres"></span><small>NT$</small><span id="amt"></span></div>`, '', 'amt')}
+        ${field('日期', `<input type="date" value="${d.date}" data-input="draftDate">`, '', 'date')}
+        ${field('分類', `<div class="catrow">${Object.keys(cats).map(c => `<span class="chip xs ${d.cat === c ? 'on' : ''}" data-act="setCat" data-v="${c}">${c}</span>`).join('')}</div>`, '', 'cat')}
+        ${field('子分類', subGrid(), '', 'sub')}
+        ${field('商家', `<div class="clearable"><input type="text" id="mer" value="${esc(d.mer)}" data-input="draftMer"><span class="xbtn ${d.mer ? '' : 'hide'}" id="xmer" data-act="clearMer" aria-label="清除">×</span></div><div id="msug" class="chipline"></div>`, 'col')}
+        ${field('標籤', `<div class="clearable two"><input type="text" id="tg" value="${esc(d.tags)}" data-input="draftTags"><span class="lockbtn ${store.state.sticky.on ? 'on' : ''}" data-act="toggleLock" aria-label="鎖定標籤" title="鎖定標籤：之後每筆都自動帶上">${store.state.sticky.on ? icons.lockOn : icons.lockOff}</span><span class="xbtn ${d.tags ? '' : 'hide'}" id="xtg" data-act="clearTags" aria-label="清除">×</span></div>`, 'col')}
+      </div>
+      <div class="keypad">${keys.map(k => `<button class="${App.calc.isOperator(String(k)) ? 'op' : ''}" data-act="key" data-v="${k}">${App.calc.label(String(k))}</button>`).join('')}
+        <button class="save" data-act="save" aria-label="儲存">${icons.enter}</button></div>`;
+    errs = new Set();
+    return html;
+  }
+
+  // 金額欄：顯示算式；有運算符時，旁邊即時顯示結果
+  function paintAmount() {
+    const expr = draft().amt, value = App.calc.evaluate(expr);
+    $('#amt').textContent = App.calc.display(expr) || '0';
+    $('#amtres').textContent = App.calc.hasOperator(expr) && Number.isFinite(value) ? '= ' + value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '';
+  }
+
+  function save() {
+    const d = draft(), amt = App.calc.evaluate(d.amt);
+    const bad = store.validateEntry({ amt, date: d.date, cat: d.cat, sub: d.sub });
+    if (bad.length) {
+      errs = new Set(bad.map(b => b.field));
+      App.render();
+      return toast('請填寫：' + bad.map(b => b.field === 'amt' && d.amt ? '金額（算式有誤）' : b.label).join('、'));
+    }
+    store.addEntry({ date: d.date, payer: d.payer, mer: d.mer.trim(), tags: store.parseTags(d.tags), amt, cat: d.cat, sub: d.sub });
+    store.resetDraft();
+    App.render();
+    toast('已儲存');
+  }
+
+  const syncClear = () => {
+    const d = draft();
+    $('#xmer').classList.toggle('hide', !d.mer);
+    $('#xtg').classList.toggle('hide', !d.tags);
+  };
+
+  App.register('click', {
+    clearMer() { draft().mer = ''; $('#mer').value = ''; paintSuggest(); syncClear(); $('#mer').focus(); },
+    clearTags() {
+      draft().tags = ''; $('#tg').value = ''; syncClear(); $('#tg').focus();
+      if (store.state.sticky.on) { store.setSticky(''); App.render(); toast('已解除標籤鎖定'); }   // 清掉文字 = 解除鎖定
+    },
+    toggleLock() {
+      const d = draft(), tags = d.tags.trim();
+      if (store.state.sticky.on) { store.setSticky(''); toast('已解除鎖定'); }
+      else if (!tags) return toast('請先在標籤欄輸入要鎖定的標籤');
+      else { store.setSticky(tags); toast(`已鎖定「${tags}」，之後每筆都會自動帶上`); }
+      App.render();
+    },
+    setPayer(el) { draft().payer = +el.dataset.v; App.render(); },
+    setCat(el) { const d = draft(); d.cat = el.dataset.v; d.sub = ''; App.render(); },
+    setSub(el) { draft().sub = el.dataset.v; App.render(); },
+    openSubs() { App.sheet.show(allSubsSheet); },
+    pickSub(el) { draft().sub = el.dataset.v; App.sheet.hide(); App.render(); },
+    quickAddSub() {
+      const name = $('#newsub').value.trim(), d = draft();
+      if (!name) return;
+      if (!store.addSub(d.cat, name)) return toast('已存在');
+      d.sub = name;
+      App.sheet.hide();
+      App.render();
+      toast(`已新增 ${d.cat}／${name}`);
+    },
+    key(el) {
+      const d = draft();
+      d.amt = App.calc.press(d.amt, el.dataset.v);
+      clearErr('amt');
+      paintAmount();
+    },
+    save,
+    // 選商家只填入商家；唯一的例外是「子分類還沒選」時，帶入它在目前分類下最常用的子分類。已選的子分類絕不更動
+    pickMer(el) {
+      const d = draft(), name = suggestions[+el.dataset.i], stat = store.merchantStats()[name];
+      d.mer = name;
+      if (!d.sub && stat) {
+        const top = Object.entries(stat.subs).filter(([k]) => k.startsWith(d.cat + '|')).sort((a, b) => b[1] - a[1])[0];
+        if (top) d.sub = top[0].split('|')[1];
+      }
+      App.render();
+    },
+  });
+
+  App.register('input', {
+    draftDate(el) { draft().date = el.value; clearErr('date'); },
+    draftMer(el) { draft().mer = el.value; paintSuggest(); syncClear(); },
+    draftTags(el) { draft().tags = el.value; syncClear(); },
+  });
+
+  App.views.add = { title: '記帳', tab: 'add', render, mount() { paintAmount(); paintSuggest(); } };
+})();

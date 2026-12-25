@@ -1,0 +1,15 @@
+/* 日系和風配色與字體：只改這個檔案就能換整個主題 */
+:root{
+  --bg:#f6f2ea;      /* 生成り */
+  --card:#fffdf8;
+  --tx:#3b3a36;      /* 墨 */
+  --sub:#8b857a;
+  --line:#e4ddd0;
+  --pri:#3f5b73;     /* 藍鼠 */
+  --soft:#ece6d9;
+  --shu:#c0463a;     /* 朱 */
+  --ok:#5b7550;
+  --font-sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans TC","PingFang TC",sans-serif;
+  --font-serif:"Hiragino Mincho ProN","Noto Serif TC","Songti TC",serif;
+  --font-num:var(--font-sans);   /* 所有數字（金額、日期、統計）統一用數字鍵盤的字型 */
+}
