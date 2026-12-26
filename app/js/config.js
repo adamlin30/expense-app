@@ -11,6 +11,7 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     },
     seedAt: '2026-12-25T00:00:00.000Z', // 預設分類的時間戳；使用者之後的任何修改都會比它新
+    tombstoneDays: 180,  // 已刪除的明細（墓碑）保留幾天；超過就從資料檔與本機清掉。兩支手機都會在這段時間內同步，所以不會讓已刪除的資料復活
     firstYear: 2022,
     suggestLimit: 8,       // 商家建議佔固定一行，超出的可左右滑動
     maxPins: 3,            // 搜尋框下方最多可釘選幾個關鍵字

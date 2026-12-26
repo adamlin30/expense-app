@@ -81,6 +81,20 @@
     pendingEntries.add(r);
   }
 
+  /* ---------- 墓碑清理 ----------
+   * 刪除只是標記 deletedAt（見 sync.js 說明），超過 cfg.tombstoneDays 天就真的移除：本機、雲端檔案都清掉。 */
+  const isExpired = r => !!r.deletedAt && Date.now() - time(r.deletedAt) > cfg.tombstoneDays * 86400000;
+  const cleanBuckets = new Set(); // 雲端檔案裡有過期墓碑、需要重寫一次的月份
+
+  function removeRecords(ids) {
+    if (!ids.length) return;
+    const gone = new Set(ids);
+    state.records = state.records.filter(r => !gone.has(r.id));
+    ids.forEach(id => { byId.delete(id); });
+    for (const r of [...pendingEntries]) if (gone.has(r.id)) pendingEntries.delete(r);
+    App.db.deleteEntries(ids).catch(e => console.error('清除過期墓碑失敗', e));
+  }
+
   /* ---------- 分類文件 ---------- */
   function defaultCatDoc() {
     const categories = [], subs = [], t = cfg.seedAt;
@@ -173,6 +187,7 @@
     else { state.catDoc = defaultCatDoc(); catDirty = false; }
     state.records = rows.map(row => { const r = fromDoc(row, row._bucket); r.dirty = !!row._dirty; return r; });
     byId.clear(); state.records.forEach(r => byId.set(r.id, r));
+    removeRecords(state.records.filter(r => isExpired(r) && !r.dirty).map(r => r.id)); // 超過保留期限的墓碑
     rebuild();
     refreshData();
     state.ui.catTab = Object.keys(state.cats)[0] || '';
@@ -464,8 +479,15 @@
     // 合併雲端某個月份檔的明細：同一筆以 updatedAt 較新者為準；回傳有變動的筆數
     mergeEntries(docs, bucket) {
       let changed = 0;
+      const removed = [];
       for (const d of docs) {
         const cur = byId.get(d.id);
+        if (d.deletedAt && Date.now() - time(d.deletedAt) > cfg.tombstoneDays * 86400000) {
+          // 雲端檔裡超過保留期限的墓碑：不收進來，並讓這個月份檔重寫一次把它們清掉
+          cleanBuckets.add(bucket);
+          if (cur && !cur.dirty && time(cur.updatedAt) <= time(d.updatedAt)) removed.push(cur.id);
+          continue;
+        }
         if (!cur) {
           const r = fromDoc(d, bucket); nameRecord(r);
           state.records.push(r); byId.set(r.id, r); pendingEntries.add(r); changed++;
@@ -475,6 +497,7 @@
           cur.dirty = false; pendingEntries.add(cur); // 雲端已經是同一版
         }
       }
+      if (removed.length) { removeRecords(removed); changed++; }
       if (changed) refreshData();
       if (pendingEntries.size) flush();
       return changed;
@@ -503,14 +526,17 @@
     categoryText: () => JSON.stringify({ version: 1, categories: state.catDoc.categories.map(stripLocal), subs: state.catDoc.subs.map(stripLocal) }, null, 1) + '\n',
     catDirty: () => catDirty,
     markCatClean() { catDirty = false; return App.db.setMeta('catDoc', { doc: state.catDoc, dirty: false }); },
-    dirtyBuckets: () => [...new Set(state.records.filter(r => r.dirty).map(r => r.bucket))].sort(),
-    // 某個月份檔的完整內容，以及當下各筆的 updatedAt（上傳成功後只清掉沒被改過的）
+    dirtyBuckets: () => [...new Set([...state.records.filter(r => r.dirty).map(r => r.bucket), ...cleanBuckets])].sort(),
+    // 某個月份檔的完整內容，以及當下各筆的 updatedAt（上傳成功後只清掉沒被改過的）。超過保留期限的墓碑不寫進檔案
     bucket(b) {
-      const rows = state.records.filter(r => r.bucket === b).sort((x, y) => x.date.localeCompare(y.date) || x.ct - y.ct);
+      const rows = state.records.filter(r => r.bucket === b && !isExpired(r)).sort((x, y) => x.date.localeCompare(y.date) || x.ct - y.ct);
       return { docs: rows.map(toDoc), stamp: new Map(rows.map(r => [r.id, r.updatedAt])) };
     },
-    markBucketClean(b, stamp) {
+    async markBucketClean(b, stamp) {
       for (const r of state.records) if (r.bucket === b && r.dirty && stamp.get(r.id) === r.updatedAt) { r.dirty = false; pendingEntries.add(r); }
+      cleanBuckets.delete(b);
+      removeRecords(state.records.filter(r => r.bucket === b && isExpired(r) && !r.dirty).map(r => r.id));
+      refreshData();
       return flush();
     },
     pendingCount: () => state.records.filter(r => r.dirty).length + (catDirty ? 1 : 0),

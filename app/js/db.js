@@ -47,6 +47,10 @@
       if (!rows.length) return;
       await run('entries', 'readwrite', s => { rows.forEach(r => s ? s.put(r) : memory.entries.set(r.id, r)); });
     },
+    async deleteEntries(ids) {
+      if (!ids.length) return;
+      await run('entries', 'readwrite', s => { ids.forEach(id => s ? s.delete(id) : memory.entries.delete(id)); });
+    },
     async getMeta(key) {
       const r = await run('meta', 'readonly', s => s ? s.get(key) : { result: memory.meta.get(key) });
       return r ? r.value : undefined;
