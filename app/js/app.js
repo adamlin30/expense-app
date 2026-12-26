@@ -9,7 +9,8 @@
 
   function render() {
     const view = App.views[ui.view], main = $('#main'), scroll = main.scrollTop;
-    $('#title').textContent = view.title;
+    if (view.headerHtml) $('#title').innerHTML = view.headerHtml(); else $('#title').textContent = view.title;
+    document.body.dataset.view = ui.view;
     main.innerHTML = view.render();
     $('#nav').innerHTML = TABS.map(([key, label, icon, color]) =>
       `<button class="${view.tab === key ? 'on' : ''}" style="--c:${color}" data-act="go" data-v="${key}"><span class="ic">${App.util.icons.tab[icon]}</span>${label}</button>`).join('');

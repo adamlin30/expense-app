@@ -4,7 +4,7 @@
  * GitHub API（api.github.com）完全不經過這裡，同步資料一律直接連線。
  * 改了程式請順便把 VERSION 加 1，舊快取才會被清掉。
  */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'expense-' + VERSION;
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',

@@ -144,3 +144,11 @@ svg text{font-family:inherit}
 @media(pointer:coarse){select,input,input[type=text],input[type=date],input[type=password],textarea,.filters select,.rangerow input,.fbody input[type=date],.fbody input[type=text]{font-size:16px}}
 .keypad .bs{display:flex;align-items:center;justify-content:center;color:var(--pri)}
 .keypad .bs svg{width:26px;height:26px}
+/* 記帳頁：表單固定高度，數字鍵盤填滿剩下的空間（每列至少 44pt，最高 58pt），所以不同尺寸的 iPhone 都不用上下捲動 */
+header h1:has(.seg){flex:1;margin-right:12px;letter-spacing:0}
+.seg.hdr{margin:0;max-width:280px;padding:2px}
+.seg.hdr button{padding:6px 0;font-size:14px;font-family:var(--font-sans)}
+.addpage{display:flex;flex-direction:column;min-height:100%}
+.addpage .keypad{flex:1;grid-template-rows:repeat(5,minmax(44px,1fr));max-height:calc(5 * 58px + 4 * 5px)}
+.addpage .keypad button{padding:0}
+body[data-view=add] main{padding-bottom:10px}

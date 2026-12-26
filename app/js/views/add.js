@@ -60,9 +60,7 @@
   function render() {
     const d = draft(), cats = store.state.cats;
     const keys = ['/', 7, 8, 9, '*', 4, 5, 6, '-', 1, 2, 3, '+', 0, '00', '.', '⌫'];
-    const html = `<div class="seg slim">${cfg.payers.map((p, i) =>
-        `<button class="${d.payer === i ? 'on' : ''}" data-act="setPayer" data-v="${i}"><i class="dot" style="background:${p.color}"></i>${p.name}</button>`).join('')}</div>
-      <div class="card tight">
+    const html = `<div class="addpage"><div class="card tight">
         ${field('金額', `<div class="amount"><span class="res" id="amtres"></span><small>NT$</small><span id="amt"></span></div>`, '', 'amt')}
         ${field('日期', `<input type="date" value="${d.date}" data-input="draftDate">`, '', 'date')}
         ${field('分類', `<div class="catrow">${Object.keys(cats).map(c => `<span class="chip xs ${d.cat === c ? 'on' : ''}" data-act="setCat" data-v="${c}">${c}</span>`).join('')}</div>`, '', 'cat')}
@@ -71,9 +69,15 @@
         ${field('標籤', `<div class="clearable two"><input type="text" id="tg" value="${esc(d.tags)}" data-input="draftTags"><span class="lockbtn ${store.state.sticky.on ? 'on' : ''}" data-act="toggleLock" aria-label="鎖定標籤" title="鎖定標籤：之後每筆都自動帶上">${store.state.sticky.on ? icons.lockOn : icons.lockOff}</span><span class="xbtn ${d.tags ? '' : 'hide'}" id="xtg" data-act="clearTags" aria-label="清除">×</span></div>`, 'col')}
       </div>
       <div class="keypad">${keys.map(k => `<button class="${App.calc.isOperator(String(k)) ? 'op' : k === '⌫' ? 'bs' : ''}" data-act="key" data-v="${k}"${k === '⌫' ? ' aria-label="退格"' : ''}>${k === '⌫' ? icons.backspace : App.calc.label(String(k))}</button>`).join('')}
-        <button class="save" data-act="save" aria-label="儲存">${icons.enter}</button></div>`;
+        <button class="save" data-act="save" aria-label="儲存">${icons.enter}</button></div></div>`;
     errs = new Set();
     return html;
+  }
+
+  // 付款人切換放在最上方標題列（取代「記帳」兩個字，下方分頁已標示目前在記帳），省下的高度給數字鍵盤
+  function headerHtml() {
+    return `<div class="seg hdr">${cfg.payers.map((p, i) =>
+      `<button class="${draft().payer === i ? 'on' : ''}" data-act="setPayer" data-v="${i}"><i class="dot" style="background:${p.color}"></i>${p.name}</button>`).join('')}</div>`;
   }
 
   // 金額欄：顯示算式；有運算符時，旁邊即時顯示結果
@@ -155,5 +159,5 @@
     draftTags(el) { draft().tags = el.value; syncClear(); },
   });
 
-  App.views.add = { title: '記帳', tab: 'add', render, mount() { paintAmount(); paintSuggest(); } };
+  App.views.add = { title: '記帳', tab: 'add', render, headerHtml, mount() { paintAmount(); paintSuggest(); } };
 })();
