@@ -105,12 +105,24 @@
    * 這樣鍵盤彈出時 iPhone 不會去推動底下的版面，版面保持固定。 */
   let panelKind = 'mer'; // 'mer' | 'tags'
 
+  const TAG_HINT = '用空白分隔多個標籤，例如「202701 飲料」。';
+  const LOCK_HINT = '已鎖定：之後每筆都會自動帶上這些標籤。再按一次鎖頭可解除。';
+
   function panelHtml() {
-    const mer = panelKind === 'mer', d = draft(), value = mer ? d.mer : d.tags;
+    const mer = panelKind === 'mer', d = draft(), value = mer ? d.mer : d.tags, locked = store.state.sticky.on;
+    const lock = mer ? '' : `<span class="lockbtn ${locked ? 'on' : ''}" data-act="panelLock" aria-label="鎖定標籤">${locked ? icons.lockOn : icons.lockOff}</span>`;
     return `<div class="panel"><div class="phead"><b>${mer ? '商家' : '標籤'}</b><button class="done" data-act="panelDone">完成</button></div>
-      <div class="clearable"><input type="text" id="pin" value="${esc(value)}" data-input="panelInput" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <span class="xbtn ${value ? '' : 'hide'}" id="xpin" data-act="panelClear" aria-label="清除">×</span></div>
-      ${mer ? '<div id="psug" class="chipwrap"></div>' : '<div class="note" style="margin-top:8px">用空白分隔多個標籤，例如「202701 飲料」。</div>'}</div>`;
+      <div class="clearable ${mer ? '' : 'two'}"><input type="text" id="pin" value="${esc(value)}" data-input="panelInput" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        ${lock}<span class="xbtn ${value ? '' : 'hide'}" id="xpin" data-act="panelClear" aria-label="清除">×</span></div>
+      ${mer ? '<div id="psug" class="chipwrap"></div>' : `<div class="note" id="pnote" style="margin-top:8px">${locked ? LOCK_HINT : TAG_HINT}</div>`}</div>`;
+  }
+
+  // 標籤面板裡的鎖頭與說明文字（只改這兩處，不重畫面板，鍵盤才不會收起）
+  function paintPanelLock() {
+    const on = store.state.sticky.on, btn = $('.panel .lockbtn');
+    if (btn) { btn.classList.toggle('on', on); btn.innerHTML = on ? icons.lockOn : icons.lockOff; }
+    const note = $('#pnote');
+    if (note) note.textContent = on ? LOCK_HINT : TAG_HINT;
   }
 
   function openPanel(kind) {
@@ -150,7 +162,16 @@
       draft()[panelKind] = '';
       $('#xpin').classList.add('hide');
       if (panelKind === 'mer') paintSuggest($('#psug'));
+      else if (store.state.sticky.on) { store.setSticky(''); paintPanelLock(); } // 清掉文字 = 解除鎖定
       input.focus();
+    },
+    // 在輸入面板裡直接鎖定：鎖的是目前輸入框裡的標籤；鎖定後繼續修改文字，鎖定的內容會跟著更新
+    panelLock() {
+      const tags = $('#pin').value.trim();
+      if (store.state.sticky.on) store.setSticky('');
+      else if (tags) store.setSticky(tags);
+      else { $('#pnote').textContent = '請先輸入要鎖定的標籤。'; return; }
+      paintPanelLock();
     },
     clearMer() { draft().mer = ''; $('#mer').textContent = ''; paintSuggest(); syncClear(); },
     clearTags() {
@@ -203,6 +224,7 @@
       draft()[panelKind] = el.value;
       $('#xpin').classList.toggle('hide', !el.value);
       if (panelKind === 'mer') paintSuggest($('#psug'));
+      else if (store.state.sticky.on) { store.setSticky(el.value.trim()); paintPanelLock(); }
     },
   });
 

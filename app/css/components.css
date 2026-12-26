@@ -157,7 +157,7 @@ body[data-view=add] main{padding-bottom:10px}
 .fakeinput{width:100%;min-height:36px;padding:5px 38px 5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:16px;line-height:24px;color:var(--tx);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:text;-webkit-user-select:none;user-select:none}
 .clearable.two .fakeinput{padding-right:74px}
 /* 輸入面板：貼在畫面上方，底下的記帳頁保持不動 */
-.sheet.top{align-items:flex-start}
+.sheet.top{align-items:flex-start;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)} /* 背後的記帳頁模糊，讓人專注在輸入面板 */
 .sheet.top .panel{border-radius:0 0 14px 14px;padding-top:calc(env(safe-area-inset-top) + 12px);max-height:none}
 .phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .phead b{font-family:var(--font-serif);font-size:17px;letter-spacing:.1em}

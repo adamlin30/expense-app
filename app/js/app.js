@@ -31,8 +31,8 @@
 
   document.title = App.config.title;
 
-  // 輸入面板裡按「清除 ×」時不要讓文字框失去焦點（否則鍵盤會收起）
-  document.addEventListener('mousedown', ev => { if (ev.target.closest('.xbtn')) ev.preventDefault(); });
+  // 輸入面板裡按「清除 ×」「鎖頭」時不要讓文字框失去焦點（否則鍵盤會收起）
+  document.addEventListener('mousedown', ev => { if (ev.target.closest('.xbtn, .lockbtn')) ev.preventDefault(); });
 
   // 禁止雙指縮放（iPhone 連點或雙指放大會讓整個版面變形，而且很難還原；字體本來就夠大）
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, ev => ev.preventDefault()));
