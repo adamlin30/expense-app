@@ -70,7 +70,7 @@
         ${field('商家', `<div class="clearable"><input type="text" id="mer" value="${esc(d.mer)}" data-input="draftMer"><span class="xbtn ${d.mer ? '' : 'hide'}" id="xmer" data-act="clearMer" aria-label="清除">×</span></div><div id="msug" class="chipline"></div>`, 'col')}
         ${field('標籤', `<div class="clearable two"><input type="text" id="tg" value="${esc(d.tags)}" data-input="draftTags"><span class="lockbtn ${store.state.sticky.on ? 'on' : ''}" data-act="toggleLock" aria-label="鎖定標籤" title="鎖定標籤：之後每筆都自動帶上">${store.state.sticky.on ? icons.lockOn : icons.lockOff}</span><span class="xbtn ${d.tags ? '' : 'hide'}" id="xtg" data-act="clearTags" aria-label="清除">×</span></div>`, 'col')}
       </div>
-      <div class="keypad">${keys.map(k => `<button class="${App.calc.isOperator(String(k)) ? 'op' : ''}" data-act="key" data-v="${k}">${App.calc.label(String(k))}</button>`).join('')}
+      <div class="keypad">${keys.map(k => `<button class="${App.calc.isOperator(String(k)) ? 'op' : k === '⌫' ? 'bs' : ''}" data-act="key" data-v="${k}"${k === '⌫' ? ' aria-label="退格"' : ''}>${k === '⌫' ? icons.backspace : App.calc.label(String(k))}</button>`).join('')}
         <button class="save" data-act="save" aria-label="儲存">${icons.enter}</button></div>`;
     errs = new Set();
     return html;

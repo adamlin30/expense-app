@@ -169,7 +169,8 @@
     const rows = await App.db.allEntries();
     const saved = await App.db.getMeta('catDoc');
     if (saved && saved.doc) { state.catDoc = saved.doc; catDirty = !!saved.dirty; }
-    else { state.catDoc = defaultCatDoc(); catDirty = true; }
+    // 預設分類不算「待上傳」：雲端已有分類檔就以雲端為準；雲端沒有時，第一次同步會自動建立（見 sync.js）
+    else { state.catDoc = defaultCatDoc(); catDirty = false; }
     state.records = rows.map(row => { const r = fromDoc(row, row._bucket); r.dirty = !!row._dirty; return r; });
     byId.clear(); state.records.forEach(r => byId.set(r.id, r));
     rebuild();
@@ -513,6 +514,7 @@
       return flush();
     },
     pendingCount: () => state.records.filter(r => r.dirty).length + (catDirty ? 1 : 0),
+    pendingEntryCount: () => state.records.filter(r => r.dirty).length,
   };
 
   App.store = {

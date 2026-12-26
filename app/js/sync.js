@@ -44,7 +44,7 @@
     const badge = $('#sync');
     if (!badge) return;
     let s = status;
-    if (s !== 'syncing' && s !== 'error') s = !configured() ? 'off' : store.sync.pendingCount() ? 'pending' : 'ok';
+    if (s !== 'syncing' && s !== 'error') s = !configured() ? 'off' : (store.sync.pendingCount() || !(st && st.lastSync)) ? 'pending' : 'ok';
     badge.className = 'badge' + (s === 'syncing' ? ' sync' : s === 'error' ? ' err' : s === 'ok' ? '' : ' warn');
     badge.textContent = LABELS[s];
   }
@@ -236,7 +236,7 @@
   const info = () => ({
     lastSync: lastSyncText(),
     remoteCount: st ? Object.values(st.counts || {}).reduce((s, n) => s + n, 0) : 0,
-    pending: store.sync.pendingCount(),
+    pending: store.sync.pendingEntryCount(),
     error: lastError,
     configured: configured(),
   });
