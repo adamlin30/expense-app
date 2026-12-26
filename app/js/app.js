@@ -43,19 +43,35 @@
     phone.style.setProperty('--vt', vv.offsetTop + 'px');
   }
   if (vv) { vv.addEventListener('resize', fitViewport); vv.addEventListener('scroll', fitViewport); fitViewport(); }
-  document.addEventListener('focusin', ev => {
-    if (!ev.target.matches(TEXT_INPUT)) return;
-    phone.classList.add('typing');
-    setTimeout(() => ev.target.scrollIntoView({ block: 'nearest' }), 250); // 等鍵盤彈出動畫結束
-  });
-  document.addEventListener('focusout', () => {
-    setTimeout(() => {
-      if (document.activeElement && document.activeElement.matches(TEXT_INPUT)) return; // 只是換到另一個文字框
-      phone.classList.remove('typing');
-      window.scrollTo(0, 0);
-      fitViewport();
-    }, 50);
-  });
+
+  // 「打字中」＝ 鍵盤真的彈出來了，而且焦點在文字框。不只看焦點：用 iPhone 截圖等操作會讓鍵盤消失但不一定觸發 blur，
+  // 只看焦點會卡在「打字中」，導致數字鍵盤與導覽列一直被隱藏。所以每次畫面變動、觸碰、回到前景都重新判斷
+  const keyboardUp = () => !!vv && window.innerHeight - vv.height > 120;
+  let wasTyping = false;
+  function syncTyping() {
+    const el = document.activeElement;
+    const typing = keyboardUp() && !!el && el.matches(TEXT_INPUT);
+    phone.classList.toggle('typing', typing);
+    if (typing && !wasTyping) setTimeout(() => {
+      if (document.activeElement !== el) return;
+      // 商家欄要連同下方的建議按鈕一起露出來
+      const target = el.id === 'mer' ? (document.querySelector('#msug') || el) : el;
+      target.scrollIntoView({ block: 'nearest' });
+    }, 150);
+    if (!typing && wasTyping) { window.scrollTo(0, 0); }
+    wasTyping = typing;
+    fitViewport();
+  }
+  if (vv) { vv.addEventListener('resize', syncTyping); vv.addEventListener('scroll', syncTyping); }
+  document.addEventListener('focusin', () => setTimeout(syncTyping, 50));
+  document.addEventListener('focusout', () => setTimeout(syncTyping, 50));
+  document.addEventListener('touchstart', syncTyping, { passive: true, capture: true });
+  window.addEventListener('focus', syncTyping);
+  window.addEventListener('pageshow', syncTyping);
+  document.addEventListener('visibilitychange', syncTyping);
+
+  // 禁止雙指縮放（iPhone 連點或雙指放大會讓整個版面變形，而且很難還原；字體本來就夠大）
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, ev => ev.preventDefault()));
 
   // 先從本機資料庫載入，再畫第一個畫面，然後在背景同步
   App.store.load().then(() => {

@@ -1,5 +1,6 @@
 /* 版面骨架：手機外框、標題列、內容區、底部導覽 */
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation} /* 關閉「連點兩下放大」；要拖曳的地方（.drag）另外設 none */
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#d9d3c7;font-family:var(--font-sans);color:var(--tx);display:flex;justify-content:center;align-items:center;min-height:100vh}
 .serif{font-family:var(--font-serif)}
 #phone{width:390px;height:810px;background:var(--bg);border-radius:36px;box-shadow:0 20px 50px #0003;display:flex;flex-direction:column;overflow:hidden;position:relative;border:8px solid #2b2a28}
