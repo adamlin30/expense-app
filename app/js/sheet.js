@@ -1,22 +1,25 @@
-/* 底部面板（bottom sheet）容器：各功能提供 render 函式，這裡負責顯示、重繪、關閉 */
+/* 底部面板（bottom sheet）容器：各功能提供 render 函式，這裡負責顯示、重繪、關閉。
+ * 輸入文字的面板（商家、標籤）用 top 模式貼在畫面上方：鍵盤彈出時 iPhone 不需要推動畫面，底下的版面就能保持不動 */
 (function () {
   const App = window.App;
   const { $ } = App.util;
-  let current = null, onHide = null, pending = null;
+  let current = null, onHide = null, pending = null, topMode = false;
 
   function paint() {
     const el = $('#sheet');
     el.innerHTML = current ? current() : '';
     el.classList.toggle('on', !!current);
+    el.classList.toggle('top', !!current && topMode);
   }
 
   App.sheet = {
     // onHide：面板以任何方式關閉（按鈕、點背景）後都會呼叫，用來讓背後的畫面套用變更
-    show(renderFn, hideCallback = null) { current = renderFn; onHide = hideCallback; paint(); },
+    show(renderFn, hideCallback = null, { top = false } = {}) { current = renderFn; onHide = hideCallback; topMode = top; paint(); },
     refresh() { paint(); },
+    isOpen: () => !!current,
     hide() {
       const callback = onHide;
-      current = null; onHide = null;
+      current = null; onHide = null; topMode = false;
       paint();
       if (callback) callback();
     },

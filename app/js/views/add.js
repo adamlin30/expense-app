@@ -10,8 +10,7 @@
 
   /* ---------- 商家建議 ---------- */
   // 沒打字 → 目前子分類下用過最多次的商家（子分類還沒選時，改看整個分類）；有打字 → 名稱包含關鍵字者（依總次數）
-  function paintSuggest() {
-    const el = $('#msug');
+  function paintSuggest(el = $('#msug')) {
     if (!el) return;
     const d = draft(), q = d.mer.trim().toLowerCase();
     const all = Object.values(store.merchantStats());
@@ -65,8 +64,8 @@
         ${field('日期', `<input type="date" value="${d.date}" data-input="draftDate">`, '', 'date')}
         ${field('分類', `<div class="catrow">${Object.keys(cats).map(c => `<span class="chip xs ${d.cat === c ? 'on' : ''}" data-act="setCat" data-v="${c}">${c}</span>`).join('')}</div>`, '', 'cat')}
         ${field('子分類', subGrid(), '', 'sub')}
-        ${field('商家', `<div class="clearable"><input type="text" id="mer" value="${esc(d.mer)}" data-input="draftMer"><span class="xbtn ${d.mer ? '' : 'hide'}" id="xmer" data-act="clearMer" aria-label="清除">×</span></div><div id="msug" class="chipline"></div>`, 'col')}
-        ${field('標籤', `<div class="clearable two"><input type="text" id="tg" value="${esc(d.tags)}" data-input="draftTags"><span class="lockbtn ${store.state.sticky.on ? 'on' : ''}" data-act="toggleLock" aria-label="鎖定標籤" title="鎖定標籤：之後每筆都自動帶上">${store.state.sticky.on ? icons.lockOn : icons.lockOff}</span><span class="xbtn ${d.tags ? '' : 'hide'}" id="xtg" data-act="clearTags" aria-label="清除">×</span></div>`, 'col')}
+        ${field('商家', `<div class="clearable"><div class="fakeinput" id="mer" role="button" data-act="openMer">${esc(d.mer)}</div><span class="xbtn ${d.mer ? '' : 'hide'}" id="xmer" data-act="clearMer" aria-label="清除">×</span></div><div id="msug" class="chipline"></div>`, 'col')}
+        ${field('標籤', `<div class="clearable two"><div class="fakeinput" id="tg" role="button" data-act="openTags">${esc(d.tags)}</div><span class="lockbtn ${store.state.sticky.on ? 'on' : ''}" data-act="toggleLock" aria-label="鎖定標籤" title="鎖定標籤：之後每筆都自動帶上">${store.state.sticky.on ? icons.lockOn : icons.lockOff}</span><span class="xbtn ${d.tags ? '' : 'hide'}" id="xtg" data-act="clearTags" aria-label="清除">×</span></div>`, 'col')}
       </div>
       <div class="keypad">${keys.map(k => `<button class="${App.calc.isOperator(String(k)) ? 'op' : k === '⌫' ? 'bs' : ''}" data-act="key" data-v="${k}"${k === '⌫' ? ' aria-label="退格"' : ''}>${k === '⌫' ? icons.backspace : App.calc.label(String(k))}</button>`).join('')}
         <button class="save" data-act="save" aria-label="儲存">${icons.enter}</button></div></div>`;
@@ -101,23 +100,61 @@
     toast('已儲存');
   }
 
+  /* ---------- 商家／標籤的輸入面板 ----------
+   * 記帳頁上的商家、標籤只是顯示文字的按鈕；點下去才在畫面上方彈出輸入面板。
+   * 這樣鍵盤彈出時 iPhone 不會去推動底下的版面，版面保持固定。 */
+  let panelKind = 'mer'; // 'mer' | 'tags'
+
+  function panelHtml() {
+    const mer = panelKind === 'mer', d = draft(), value = mer ? d.mer : d.tags;
+    return `<div class="panel"><div class="phead"><b>${mer ? '商家' : '標籤'}</b><button class="done" data-act="panelDone">完成</button></div>
+      <div class="clearable"><input type="text" id="pin" value="${esc(value)}" data-input="panelInput" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <span class="xbtn ${value ? '' : 'hide'}" id="xpin" data-act="panelClear" aria-label="清除">×</span></div>
+      ${mer ? '<div id="psug" class="chipwrap"></div>' : '<div class="note" style="margin-top:8px">用空白分隔多個標籤，例如「202701 飲料」。</div>'}</div>`;
+  }
+
+  function openPanel(kind) {
+    panelKind = kind;
+    App.sheet.show(panelHtml, () => App.render(), { top: true });
+    const input = $('#pin');
+    input.focus(); // 必須在點擊事件裡同步呼叫，iPhone 才會叫出鍵盤
+    input.setSelectionRange(input.value.length, input.value.length);
+    if (kind === 'mer') paintSuggest($('#psug'));
+  }
+
   const syncClear = () => {
     const d = draft();
     $('#xmer').classList.toggle('hide', !d.mer);
     $('#xtg').classList.toggle('hide', !d.tags);
   };
 
-  // 鎖頭只更新圖示，不重畫整頁（重畫會讓文字框失去焦點、鍵盤收起）
+  // 鎖頭只更新圖示，不重畫整頁
   const paintLock = () => {
     const btn = $('.lockbtn'), on = store.state.sticky.on;
     btn.classList.toggle('on', on);
     btn.innerHTML = on ? icons.lockOn : icons.lockOff;
   };
 
+  // 鍵盤的「換行」鍵 = 完成
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && ev.target.id === 'pin') { ev.preventDefault(); App.sheet.hide(); }
+  });
+
   App.register('click', {
-    clearMer() { draft().mer = ''; $('#mer').value = ''; paintSuggest(); syncClear(); $('#mer').focus(); },
+    openMer() { openPanel('mer'); },
+    openTags() { openPanel('tags'); },
+    panelDone() { App.sheet.hide(); },
+    panelClear() {
+      const input = $('#pin');
+      input.value = '';
+      draft()[panelKind] = '';
+      $('#xpin').classList.add('hide');
+      if (panelKind === 'mer') paintSuggest($('#psug'));
+      input.focus();
+    },
+    clearMer() { draft().mer = ''; $('#mer').textContent = ''; paintSuggest(); syncClear(); },
     clearTags() {
-      draft().tags = ''; $('#tg').value = ''; syncClear(); $('#tg').focus();
+      draft().tags = ''; $('#tg').textContent = ''; syncClear();
       if (store.state.sticky.on) { store.setSticky(''); paintLock(); toast('已解除標籤鎖定'); }   // 清掉文字 = 解除鎖定
     },
     toggleLock() {
@@ -156,14 +193,17 @@
         const top = Object.entries(stat.subs).filter(([k]) => k.startsWith(d.cat + '|')).sort((a, b) => b[1] - a[1])[0];
         if (top) d.sub = top[0].split('|')[1];
       }
-      App.render();
+      if (App.sheet.isOpen()) App.sheet.hide(); else App.render(); // 在輸入面板裡選了商家：關閉面板（關閉時會重畫）
     },
   });
 
   App.register('input', {
     draftDate(el) { draft().date = el.value; clearErr('date'); },
-    draftMer(el) { draft().mer = el.value; paintSuggest(); syncClear(); },
-    draftTags(el) { draft().tags = el.value; syncClear(); },
+    panelInput(el) {
+      draft()[panelKind] = el.value;
+      $('#xpin').classList.toggle('hide', !el.value);
+      if (panelKind === 'mer') paintSuggest($('#psug'));
+    },
   });
 
   App.views.add = { title: '記帳', tab: 'add', render, headerHtml, mount() { paintAmount(); paintSuggest(); } };

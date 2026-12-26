@@ -9,9 +9,7 @@ body{margin:0;background:#d9d3c7;font-family:var(--font-sans);color:var(--tx);di
   /* 手機：固定貼滿畫面（dvh 避開 Safari 網址列）；padding 避開瀏覽器上緣，nav 的 padding 避開底部 Home 指示條。
      用 #phone nav 是為了不被後面的 nav 規則蓋掉 */
   #phone{position:fixed;left:0;right:0;top:0;width:auto;height:100dvh;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
-  #phone nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
-  /* 打字時（鍵盤彈出）隱藏數字鍵盤與導覽列，上半部的表單保持不動 */
-  #phone.typing nav,#phone.typing .keypad{display:none}}
+  #phone nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}}
 .ribbon{background:var(--soft);color:var(--sub);font-size:11px;text-align:center;padding:2px;letter-spacing:.08em}
 header{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center}
 header h1{font-size:20px;margin:0;letter-spacing:.18em;font-weight:600;font-family:var(--font-serif)}
