@@ -31,45 +31,29 @@
 
   document.title = App.config.title;
 
-  /* ---------- 手機：版面跟著「看得到的範圍」走，打字時畫面不會被鍵盤推歪 ----------
-   * iPhone 的網頁無法像原生 App 那樣在鍵盤彈出時自動縮小版面，所以：
-   *  1. #phone 的高度與位置跟著 visualViewport（鍵盤彈出時變矮）
-   *  2. 在文字框打字時加上 .typing：隱藏數字鍵盤與導覽列（見 base.css），上方表單不動
-   *  3. 鍵盤收起後把畫面捲回原位（避免 iOS 留下偏移） */
+  /* ---------- 手機：打字時隱藏數字鍵盤與導覽列 ----------
+   * 在商家／標籤打字時，iPhone 鍵盤會蓋住下半部；此時數字鍵盤和導覽列用不到，隱藏它們（.typing，見 base.css），
+   * 上方的表單就不會被擠壓。注意：這裡**只讀取** visualViewport，不去移動或改變版面大小——
+   * 之前讓版面追著 visualViewport 跑，會和 iOS 自己的捲動互相拉扯，造成畫面閃動、點不到按鈕。 */
   const phone = $('#phone'), vv = window.visualViewport;
   const TEXT_INPUT = 'input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=button]),textarea';
-  function fitViewport() {
-    if (!vv) return;
-    phone.style.setProperty('--vh', vv.height + 'px');
-    phone.style.setProperty('--vt', vv.offsetTop + 'px');
-  }
-  if (vv) { vv.addEventListener('resize', fitViewport); vv.addEventListener('scroll', fitViewport); fitViewport(); }
 
   // 「打字中」＝ 鍵盤真的彈出來了，而且焦點在文字框。不只看焦點：用 iPhone 截圖等操作會讓鍵盤消失但不一定觸發 blur，
-  // 只看焦點會卡在「打字中」，導致數字鍵盤與導覽列一直被隱藏。所以每次畫面變動、觸碰、回到前景都重新判斷
+  // 只看焦點會卡在「打字中」。所以在畫面尺寸變動、焦點變動、回到前景時都重新判斷
   const keyboardUp = () => !!vv && window.innerHeight - vv.height > 120;
-  let wasTyping = false;
   function syncTyping() {
     const el = document.activeElement;
-    const typing = keyboardUp() && !!el && el.matches(TEXT_INPUT);
-    phone.classList.toggle('typing', typing);
-    if (typing && !wasTyping) setTimeout(() => {
-      if (document.activeElement !== el) return;
-      // 商家欄要連同下方的建議按鈕一起露出來
-      const target = el.id === 'mer' ? (document.querySelector('#msug') || el) : el;
-      target.scrollIntoView({ block: 'nearest' });
-    }, 150);
-    if (!typing && wasTyping) { window.scrollTo(0, 0); }
-    wasTyping = typing;
-    fitViewport();
+    phone.classList.toggle('typing', keyboardUp() && !!el && el.matches(TEXT_INPUT));
   }
-  if (vv) { vv.addEventListener('resize', syncTyping); vv.addEventListener('scroll', syncTyping); }
+  if (vv) vv.addEventListener('resize', syncTyping);
   document.addEventListener('focusin', () => setTimeout(syncTyping, 50));
   document.addEventListener('focusout', () => setTimeout(syncTyping, 50));
-  document.addEventListener('touchstart', syncTyping, { passive: true, capture: true });
   window.addEventListener('focus', syncTyping);
   window.addEventListener('pageshow', syncTyping);
   document.addEventListener('visibilitychange', syncTyping);
+
+  // 按「清除 ×」和「鎖頭」時不要讓文字框失去焦點：否則第一下只是讓鍵盤收起、版面跟著變動，要連按好幾次才有反應
+  document.addEventListener('mousedown', ev => { if (ev.target.closest('.xbtn, .lockbtn')) ev.preventDefault(); });
 
   // 禁止雙指縮放（iPhone 連點或雙指放大會讓整個版面變形，而且很難還原；字體本來就夠大）
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(type => document.addEventListener(type, ev => ev.preventDefault()));

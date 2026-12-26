@@ -41,8 +41,9 @@ select:focus,input:focus{outline:none;border-color:var(--pri)}
 .resetbtn.hide{display:none}
 .pinrow{margin-bottom:8px}
 /* 標籤欄的鎖定按鈕（旅程模式）：位於清除 × 的左邊 */
-.clearable.two input{padding-right:54px}
-.lockbtn{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:var(--sub);opacity:.55;cursor:pointer}
+.clearable.two input{padding-right:74px}
+/* 觸控區至少約 34px（原本只有 18～22px，手指很難點準）；看得到的圓點仍維持小的 */
+.lockbtn{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--sub);opacity:.55;cursor:pointer}
 .lockbtn.on{color:var(--shu);opacity:1}
 .addsub{display:flex;gap:6px;margin-top:10px}
 .addsub input{flex:1}
@@ -77,8 +78,8 @@ select:focus,input:focus{outline:none;border-color:var(--pri)}
 .chipline .chip{flex:none;white-space:nowrap}
 /* 文字框右側的清除（×）按鈕 */
 .clearable{position:relative}
-.clearable input{padding-right:28px}
-.xbtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--soft);color:var(--sub);text-align:center;line-height:18px;font-size:13px;cursor:pointer}
+.clearable input{padding-right:38px}
+.xbtn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,var(--soft) 0 9px,transparent 9.5px);color:var(--sub);line-height:1;font-size:13px;cursor:pointer}
 .xbtn.hide{display:none}
 
 /* 月曆 */

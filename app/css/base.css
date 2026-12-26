@@ -6,9 +6,9 @@ body{margin:0;background:#d9d3c7;font-family:var(--font-sans);color:var(--tx);di
 #phone{width:390px;height:810px;background:var(--bg);border-radius:36px;box-shadow:0 20px 50px #0003;display:flex;flex-direction:column;overflow:hidden;position:relative;border:8px solid #2b2a28}
 /* 手機：撐滿整個畫面；dvh 會避開 Safari 網址列，env() 避開瀏覽器上緣與底部的 Home 指示條 */
 @media(max-width:500px){body{background:var(--bg);display:block;min-height:0;overflow:hidden}
-  /* 手機：固定貼滿「目前看得到的範圍」（--vt／--vh 由 js/app.js 跟著 visualViewport 更新，鍵盤彈出時會縮短）；
-     padding 避開瀏覽器上緣，nav 的 padding 避開底部 Home 指示條。用 #phone nav 是為了不被後面的 nav 規則蓋掉 */
-  #phone{position:fixed;left:0;right:0;top:var(--vt,0px);width:auto;height:var(--vh,100dvh);border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
+  /* 手機：固定貼滿畫面（dvh 避開 Safari 網址列）；padding 避開瀏覽器上緣，nav 的 padding 避開底部 Home 指示條。
+     用 #phone nav 是為了不被後面的 nav 規則蓋掉 */
+  #phone{position:fixed;left:0;right:0;top:0;width:auto;height:100dvh;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
   #phone nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
   /* 打字時（鍵盤彈出）隱藏數字鍵盤與導覽列，上半部的表單保持不動 */
   #phone.typing nav,#phone.typing .keypad{display:none}}

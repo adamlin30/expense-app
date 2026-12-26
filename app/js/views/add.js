@@ -107,18 +107,25 @@
     $('#xtg').classList.toggle('hide', !d.tags);
   };
 
+  // 鎖頭只更新圖示，不重畫整頁（重畫會讓文字框失去焦點、鍵盤收起）
+  const paintLock = () => {
+    const btn = $('.lockbtn'), on = store.state.sticky.on;
+    btn.classList.toggle('on', on);
+    btn.innerHTML = on ? icons.lockOn : icons.lockOff;
+  };
+
   App.register('click', {
     clearMer() { draft().mer = ''; $('#mer').value = ''; paintSuggest(); syncClear(); $('#mer').focus(); },
     clearTags() {
       draft().tags = ''; $('#tg').value = ''; syncClear(); $('#tg').focus();
-      if (store.state.sticky.on) { store.setSticky(''); App.render(); toast('已解除標籤鎖定'); }   // 清掉文字 = 解除鎖定
+      if (store.state.sticky.on) { store.setSticky(''); paintLock(); toast('已解除標籤鎖定'); }   // 清掉文字 = 解除鎖定
     },
     toggleLock() {
       const d = draft(), tags = d.tags.trim();
       if (store.state.sticky.on) { store.setSticky(''); toast('已解除鎖定'); }
       else if (!tags) return toast('請先在標籤欄輸入要鎖定的標籤');
       else { store.setSticky(tags); toast(`已鎖定「${tags}」，之後每筆都會自動帶上`); }
-      App.render();
+      paintLock();
     },
     setPayer(el) { draft().payer = +el.dataset.v; App.render(); },
     setCat(el) { const d = draft(); d.cat = el.dataset.v; d.sub = ''; App.render(); },
