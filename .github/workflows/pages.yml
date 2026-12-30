@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: 把版本編號寫進 Service Worker（每次發佈都是新版本，手機才會更新）
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::10}/" app/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app

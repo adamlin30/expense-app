@@ -13,7 +13,7 @@
     // 由舊到新（Excel 慣用）：先依日期，同一天再依建立時間
     const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.ct - b.ct);
     const lines = ['日期,金額,分類,子分類,付款人,商家,標籤,建立時間',
-      ...sorted.map(e => [e.date, e.amt, e.cat, e.sub, PAYERS[e.payer].name, q(e.mer), q(e.tags.join(' ')), e.createdAt].join(','))];
+      ...sorted.map(e => [e.date, e.amt, q(e.cat), q(e.sub), PAYERS[e.payer].name, q(e.mer), q(e.tags.join(' ')), e.createdAt].join(','))];
     return '\ufeff' + lines.join('\n'); // BOM：Excel 開啟中文才不會亂碼
   }
 

@@ -42,7 +42,7 @@
 
   function allSubsSheet() {
     const d = draft(), subs = store.state.cats[d.cat];
-    return `<div class="panel"><h3 class="title">${d.cat} 的子分類</h3>
+    return `<div class="panel"><h3 class="title">${esc(d.cat)} 的子分類</h3>
       <div class="subgrid auto" style="margin-top:12px">${subs.map(s =>
         `<span class="chip ${d.sub === s ? 'on' : ''}" data-act="pickSub" data-v="${esc(s)}">${esc(s)}</span>`).join('')}</div>
       <div class="addsub"><input type="text" id="newsub"><button data-act="quickAddSub">新增子分類</button></div>
@@ -62,7 +62,7 @@
     const html = `<div class="addpage"><div class="card tight">
         ${field('金額', `<div class="amount"><span class="res" id="amtres"></span><small>NT$</small><span id="amt"></span></div>`, '', 'amt')}
         ${field('日期', `<input type="date" value="${d.date}" data-input="draftDate">`, '', 'date')}
-        ${field('分類', `<div class="catrow">${Object.keys(cats).map(c => `<span class="chip xs ${d.cat === c ? 'on' : ''}" data-act="setCat" data-v="${c}">${c}</span>`).join('')}</div>`, '', 'cat')}
+        ${field('分類', `<div class="catrow">${Object.keys(cats).map(c => `<span class="chip xs ${d.cat === c ? 'on' : ''}" data-act="setCat" data-v="${esc(c)}">${esc(c)}</span>`).join('')}</div>`, '', 'cat')}
         ${field('子分類', subGrid(), '', 'sub')}
         ${field('商家', `<div class="clearable"><div class="fakeinput" id="mer" role="button" data-act="openMer">${esc(d.mer)}</div><span class="xbtn ${d.mer ? '' : 'hide'}" id="xmer" data-act="clearMer" aria-label="清除">×</span></div><div id="msug" class="chipline"></div>`, 'col')}
         ${field('標籤', `<div class="clearable two"><div class="fakeinput" id="tg" role="button" data-act="openTags">${esc(d.tags)}</div><span class="lockbtn ${store.state.sticky.on ? 'on' : ''}" data-act="toggleLock" aria-label="鎖定標籤" title="鎖定標籤：之後每筆都自動帶上">${store.state.sticky.on ? icons.lockOn : icons.lockOff}</span><span class="xbtn ${d.tags ? '' : 'hide'}" id="xtg" data-act="clearTags" aria-label="清除">×</span></div>`, 'col')}
@@ -149,7 +149,7 @@
 
   // 鍵盤的「換行」鍵 = 完成
   document.addEventListener('keydown', ev => {
-    if (ev.key === 'Enter' && ev.target.id === 'pin') { ev.preventDefault(); App.sheet.hide(); }
+    if (ev.key === 'Enter' && ev.target.id === 'pin' && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); App.sheet.hide(); }
   });
 
   App.register('click', {

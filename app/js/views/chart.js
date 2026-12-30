@@ -103,6 +103,7 @@
     if (!entries.length) return '';
     const f = store.state.filter, total = sum(entries), lines = [];
     const dates = entries.map(e => e.date).sort();
+    if (!total) return `<div class="card"><h3>分析重點</h3><div class="insight">・合計 <b>$0</b>，共 ${entries.length} 筆</div></div>`; // 例如只符合金額為 0 的舊資料
     lines.push(f.kw
       ? `關鍵字「${esc(f.kw)}」合計 <b>$${fmt(total)}</b>，共 ${entries.length} 筆，期間 ${dates[0]} ～ ${dates.at(-1)}`
       : `合計 <b>$${fmt(total)}</b>，日均 <b>$${fmt(total / daysInPeriod())}</b>，共 ${entries.length} 筆`);
@@ -116,7 +117,7 @@
     }
     if (f.cat === 'all') {
       const [cat, v] = topBy(entries, e => e.cat);
-      lines.push(`最大支出類別：<b style="color:${store.catColor(cat)}">${cat}</b>，佔 ${(v / total * 100).toFixed(0)}%`);
+      lines.push(`最大支出類別：<b style="color:${store.catColor(cat)}">${esc(cat)}</b>，佔 ${(v / total * 100).toFixed(0)}%`);
     }
     if (f.subs.length !== 1) {
       const [sub, subTotal] = topBy(entries, e => e.sub);

@@ -45,7 +45,7 @@ python3 -m http.server 8000 --directory app
 python3 tools/fake_github.py
 ```
 
-改了 `app/` 內的檔案，請把 `app/sw.js` 的 `VERSION` 加 1，手機上的舊快取才會被清掉。
+`app/sw.js` 的 `__BUILD__` 由 GitHub Actions 在發佈時換成 commit 編號，所以不用手動改版本；本機預覽時它是固定字串，修改程式後請在瀏覽器開發者工具的 Application → Service Workers 按 Unregister，或用無痕視窗測試。Service Worker 是「快取優先」：手機開 App 不等網路，新版在背景下載完成後，會在沒有輸入資料時自動重新載入。
 
 > mockup 的示範資料檔 `mockup/js/mock-profile.js` 是由作者自己的記帳資料統計出來的，**不會上傳**（已列入 `.gitignore`），缺少時 mockup 會改用內建的少量樣本。
 

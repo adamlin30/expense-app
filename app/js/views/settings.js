@@ -44,7 +44,8 @@
     exportAll() { App.csv.download(store.state.data, 'expenses-all.csv'); },
   });
   App.register('input', {
-    setRepo(el) { App.sync.settings.set({ repo: el.value.trim() }); },
+    // 容許貼上完整網址或帶 .git：整理成「帳號/名稱」
+    setRepo(el) { App.sync.settings.set({ repo: el.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '') }); },
     setToken(el) { App.sync.settings.set({ token: el.value.trim() }); },
   });
 

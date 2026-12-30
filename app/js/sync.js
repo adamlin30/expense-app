@@ -14,7 +14,8 @@
   const App = window.App;
   const { $, toast } = App.util;
   const store = App.store;
-  const API = () => { try { return localStorage.getItem('expense.apiBase') || 'https://api.github.com'; } catch (e) { return 'https://api.github.com'; } }; // 只有測試時會改（tools/fake_github.py）
+  // 測試用（tools/fake_github.py）：只接受本機位址，避免 Token 被導到別的主機
+  const API = () => { try { const b = localStorage.getItem('expense.apiBase'); if (b && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(b)) return b; } catch (e) { /* 用預設 */ } return 'https://api.github.com'; };
   const SETTINGS_KEY = 'expense.settings';
   const FILE_RE = /^(\d{4}-\d{2}|categories)\.json$/;
   const DEBOUNCE_MS = 1500, MIN_GAP_MS = 20000, POLL_MS = 5 * 60 * 1000;
@@ -33,6 +34,7 @@
     set(patch) {
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...settings.get(), ...patch })); } catch (e) { toast('無法儲存設定'); }
       refreshBadge();
+      if (configured()) schedule(); // 貼上 Token 後自動同步，不用再按鈕
     },
   };
   const configured = () => { const s = settings.get(); return !!(s.repo && s.token); };

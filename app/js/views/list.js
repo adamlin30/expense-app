@@ -6,6 +6,7 @@
   const WEEKDAYS = '日一二三四五六';
   const MAX_ROWS = 120;
   let ed = null; // 正在編輯的明細（草稿）
+  let limit = MAX_ROWS, limitKey = ''; // 清單目前顯示幾筆；換了篩選條件就從頭開始
 
   const ui = () => store.state.ui;
   const weekday = iso => WEEKDAYS[new Date(iso + 'T00:00:00').getDay()];
@@ -23,9 +24,10 @@
   /* ---------- 清單模式 ---------- */
   function listBody() {
     const entries = store.filtered().sort(store.newestFirst);
-    const kw = store.state.filter.kw;
+    const kw = store.state.filter.kw, key = JSON.stringify(store.state.filter);
+    if (key !== limitKey) { limitKey = key; limit = MAX_ROWS; }
     let rows = '', lastDate = '';
-    for (const e of entries.slice(0, MAX_ROWS)) {
+    for (const e of entries.slice(0, limit)) {
       if (e.date !== lastDate) {
         lastDate = e.date;
         rows += `<div class="day"><span>${e.date}（${weekday(e.date)}）</span><span>$${fmt(sum(entries.filter(x => x.date === lastDate)))}</span></div>`;
@@ -36,7 +38,7 @@
         <div class="total">$${fmt(sum(entries))}</div>
         <button class="btn ghost slim" data-act="exportFiltered">分享目前篩選結果（CSV）</button></div>
       <div class="card" style="padding:4px 14px">${rows || '<div class="note" style="padding:24px;text-align:center">沒有符合的資料</div>'}
-        ${entries.length > MAX_ROWS ? `<div class="note" style="text-align:center;padding:8px">只顯示最新 ${MAX_ROWS} 筆（正式版會無限捲動）</div>` : ''}</div>`;
+        ${entries.length > limit ? `<button class="btn ghost slim" data-act="listMore">再顯示 ${Math.min(MAX_ROWS, entries.length - limit)} 筆（已顯示 ${limit} / ${entries.length}）</button>` : ''}</div>`;
   }
 
   const listPage = () => App.filterbar.html() + `<div id="res">${listBody()}</div>`;
@@ -111,7 +113,11 @@
 
   function openEntry(el) {
     const e = store.getEntry(el.dataset.id);
+    if (!e) return;
     ed = { id: e.id, amt: String(e.amt), date: e.date, payer: e.payer, cat: e.cat, sub: e.sub, mer: e.mer, tags: e.tags.join(' '), confirmDelete: false };
+    const cats = store.state.cats;
+    if (!cats[ed.cat]) ed.cat = Object.keys(cats)[0];
+    if (!cats[ed.cat].includes(ed.sub)) ed.sub = cats[ed.cat][0];
     App.sheet.show(entrySheet);
   }
 
@@ -134,6 +140,7 @@
   }
 
   App.register('click', {
+    listMore() { limit += MAX_ROWS; paintResults(); },
     listMode(el) { ui().listMode = el.dataset.v; App.render(); },
     calDay(el) { ui().calDay = el.dataset.d; App.render(); },
     calPrev() { moveMonth(-1); },
