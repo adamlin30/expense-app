@@ -6,6 +6,8 @@ App 端：在瀏覽器 console 執行
   localStorage.setItem('expense.apiBase', 'http://127.0.0.1:8780')
   localStorage.setItem('expense.settings', JSON.stringify({repo: 'adamlin30/expense-data', token: 'TESTTOKEN'}))
 
+注意：App 有 CSP，只允許連線到 api.github.com。測試時要略過 CSP（例如 CDP 的 Page.setBypassCSP，或暫時拿掉 index.html 的 CSP meta）。
+
 管理端點（測試用）
   GET  /__admin/stats           各種請求次數與檔案清單
   GET  /__admin/file?name=X     讀取檔案原文
