@@ -75,8 +75,11 @@
 
   const localRow = r => ({ ...toDoc(r), _bucket: r.bucket, _dirty: r.dirty });
 
+  // 時間戳一定比上一版新：即使這支手機的時鐘比對方慢幾秒，剛做的修改也不會被舊版蓋掉
+  const stamp = prev => { const t = now(); return prev && t <= prev ? new Date(time(prev) + 1).toISOString() : t; };
+
   function touch(r) {
-    r.updatedAt = now();
+    r.updatedAt = stamp(r.updatedAt);
     r.dirty = true;
     pendingEntries.add(r);
   }
@@ -161,7 +164,7 @@
   const subIdOf = (cat, name) => { const c = catByName.get(cat); const s = c && subByKey.get(c.id + '|' + name); return s ? s.id : null; };
   const liveSubs = catId => state.catDoc.subs.filter(s => s.catId === catId && !s.deletedAt);
 
-  function touchItem(item) { item.updatedAt = now(); catDirty = true; }
+  function touchItem(item) { item.updatedAt = stamp(item.updatedAt); catDirty = true; }
 
   /* ---------- 存檔與通知 ---------- */
   function commit() {
@@ -170,12 +173,15 @@
   }
 
   async function flush() {
-    const rows = [...pendingEntries].map(localRow);
+    const batch = [...pendingEntries];
     pendingEntries.clear();
     try {
-      await App.db.putEntries(rows);
+      await App.db.putEntries(batch.map(localRow));
       await App.db.setMeta('catDoc', { doc: state.catDoc, dirty: catDirty });
-    } catch (e) { console.error('寫入本機資料庫失敗', e); App.util.toast('本機儲存失敗'); }
+    } catch (e) {
+      batch.forEach(r => { if (byId.get(r.id) === r) pendingEntries.add(r); }); // 下次再寫，不會漏掉
+      console.error('寫入本機資料庫失敗', e); App.util.toast('本機儲存失敗');
+    }
   }
 
   /* ---------- 啟動：從本機資料庫載入 ---------- */
